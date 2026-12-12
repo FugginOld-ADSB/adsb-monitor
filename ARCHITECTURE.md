@@ -66,6 +66,7 @@ systemd  →  run.py  →  app.py (Flask instance)  →  routes/*.py (Blueprint)
 | `versions.py` | Installed-vs-latest version checking, self-contained cache | `VERSION_SOURCES`, `refresh_versions`, `get_versions`, `invalidate_cache` |
 | `logstream.py` | SSE log-follow framing (journalctl / docker logs) | `_sse`, `_journalctl`, `_log_command`, `stream_logs` |
 | `autotune.py` | Airspy gain auto-tune — strong-signal % from `rssi_buckets`, dead band, verify + rollback; state persisted to `autotune_state.json` | `autotune_step`, `decide`, `strong_pct`, `load_config`/`save_config`, `snapshot` (imports `sdr_settings`, `db`, `services`) |
+| `notify.py` | ntfy phone alerts for down / no-data / recovered services; announced problems kept in `ntfy_state.json` | `notify_step`, `update_settings`, `public_settings`, `send_test` |
 | `stack_update.py` | Dashboard-triggered stack updates — upstream installer in a transient systemd unit, one at a time | `COMPONENTS`, `start_update`, `status`, `component_state`, `unit_name` |
 | `poll.py` | Background poller — records status + metrics every 30s, runs auto-tune | `background_poll` |
 
@@ -80,7 +81,7 @@ calls it once at import time. `GET /` (serves `static/index.html`) stays in
 | `dashboard.py` | `GET /api/alerts` (service down + `data_alerts`), `/api/dataflow/events`, `/api/mode`, `/api/ui-config`, `/api/status` |
 | `stats.py` | `GET /api/stats/airspy`, `/readsb`, `/bands`, `/aircraft_types`, `/system`, `/history`, `/uptime/history`, `/uptime/<service>`, `GET /api/timeline` (both ports) |
 | `versions.py` | `POST /api/versions/refresh` |
-| `settings.py` | `GET`+`POST /api/settings/airspy`, `/receiver`, `/sdr/<band>`, `/feeders`, `/feeder/<key>`; `GET`+`POST /api/autotune` (GET works on both ports), `GET /api/settings/check/<id>`, `GET /api/config/backups`, `POST /api/config/revert` |
+| `settings.py` | `GET`+`POST /api/settings/airspy`, `/receiver`, `/sdr/<band>`, `/feeders`, `/feeder/<key>`; `GET`+`POST /api/settings/ntfy`, `POST /api/settings/ntfy/test`; `GET`+`POST /api/autotune` (GET works on both ports), `GET /api/settings/check/<id>`, `GET /api/config/backups`, `POST /api/config/revert` |
 | `services.py` | `POST /api/service/<name>/restart` |
 | `stack.py` | `GET /api/stack/updates`; `POST /api/stack/update/<component>`; `GET /api/stack/update/<component>/logs` (all admin-only) |
 | `logs.py` | `GET /api/logs/<key>`, `/api/syslog` |

@@ -30,6 +30,7 @@ import configparser
 import io
 import json
 import logging
+import os
 from collections import namedtuple
 from typing import Any, cast
 
@@ -304,3 +305,19 @@ def save_feeders(feeders: list[dict[str, Any]]) -> None:
     buf.write('# Section types: [service:<unit>] or [docker:<container>]\n\n')
     cfg.write(buf)
     app.HOST.write_text(app.CONFIG_FILE, buf.getvalue(), backup=True)
+
+def write_private_json(path: str, data: dict[str, Any]) -> None:
+    """Atomically write one of the monitor's own secret-bearing files, mode 0600."""
+    tmp = f'{path}.tmp'
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, 'w', encoding='utf-8') as f:
+        json.dump(data, f)
+        f.flush()
+        os.fsync(f.fileno())
+    os.chmod(tmp, 0o600)
+    # `sudo run.py set-...` runs as root; when the service runs as the
+    # dedicated user (data dir owned by it), hand the file to that user.
+    d = os.stat(os.path.dirname(os.path.abspath(path)))
+    if os.geteuid() == 0 and d.st_uid != 0:
+        os.chown(tmp, d.st_uid, d.st_gid)
+    os.replace(tmp, path)

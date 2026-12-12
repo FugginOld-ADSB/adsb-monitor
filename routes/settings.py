@@ -8,7 +8,7 @@ from typing import Any, cast
 from flask import Blueprint, jsonify, request
 
 import app
-from system import apply_guard, autotune
+from system import apply_guard, autotune, notify
 from system.auth import admin_required
 from system.config_io import (
     FEEDER_CONFIGS, get_feeder_settings, load_config, save_feeders, set_feeder_settings,
@@ -139,6 +139,39 @@ def set_autotune() -> Any:
     except Exception:
         logger.exception("Failed to update auto-tune settings")
         return jsonify({'ok': False, 'error': 'An internal error has occurred.'})
+
+@bp.route('/api/settings/ntfy', methods=['GET'])
+@admin_required
+def get_ntfy() -> Any:
+    try:
+        return jsonify({'ok': True, 'settings': notify.public_settings()})
+    except Exception:
+        logger.exception("Failed to read ntfy settings")
+        return jsonify({'ok': False, 'error': 'An internal error has occurred.'})
+
+@bp.route('/api/settings/ntfy', methods=['POST'])
+@admin_required
+def set_ntfy() -> Any:
+    d = request.get_json(silent=True)
+    if not isinstance(d, dict):
+        return jsonify({'ok': False, 'error': 'expected a JSON object'}), 400
+    try:
+        err, tested = notify.update_settings(d)
+        if err:
+            return jsonify({'ok': False, 'error': err}), 400
+        return jsonify({'ok': True, 'tested': tested, 'settings': notify.public_settings()})
+    except Exception:
+        logger.exception("Failed to save ntfy settings")
+        return jsonify({'ok': False, 'error': 'An internal error has occurred.'})
+
+@bp.route('/api/settings/ntfy/test', methods=['POST'])
+@admin_required
+def test_ntfy() -> Any:
+    settings = notify.load_settings()
+    if settings is None:
+        return jsonify({'ok': False, 'error': 'Save a topic address first'}), 400
+    err = notify.send_test(settings)
+    return (jsonify({'ok': False, 'error': err}), 502) if err else jsonify({'ok': True})
 
 @bp.route('/api/settings/receiver', methods=['GET'])
 @admin_required

@@ -148,6 +148,7 @@ body { color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Sego
 .field-label { font-size: 12px; font-weight: 500; color: var(--text2); }
 .field-hint { font-size: 11px; color: var(--text3); margin-top: 2px; }
 .field input, .field select { font-size: 13px; padding: 7px 10px; border-radius: 7px; border: 0.5px solid var(--border); background: var(--surface2); color: var(--text); outline: none; width: 100%; }
+.field input[type=checkbox] { width: auto; flex: none; margin: 0; }
 .field input:focus, .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--blue-bg); }
 .field input[readonly] { opacity: 0.6; cursor: default; }
 .input-wrap { display: flex; align-items: center; gap: 4px; }
