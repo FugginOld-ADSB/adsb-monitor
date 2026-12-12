@@ -4,7 +4,7 @@ A daemon thread (started in run.py) that runs forever: every 30s it records
 each service's status into the events ledger, checks each feeder's data flow
 (system/dataflow.py), samples readsb metrics and the Airspy's signal into the
 metrics table, records restarts and finished stack updates (system/changes.py), and runs the Airspy gain auto-tune (system/autotune.py,
-a no-op unless enabled). This is what populates the uptime history and
+a no-op unless enabled), and sends ntfy alerts (system/notify.py). This is what populates the uptime history and
 sparklines over time, independent of whether anyone has the dashboard open.
 
 Deepened into three parts so the orchestration itself is testable, not just
@@ -35,6 +35,7 @@ from system import changes, dataflow
 from system.config_io import load_config
 from system.db import record_metrics, record_service_event
 from system.feeders import feeder_status, readsb_metrics
+from system.notify import notify_step
 from system.sdr_presence import enforce_sdr_presence
 
 Step = Callable[[], None]
@@ -80,12 +81,16 @@ def _record_changes_step() -> None:
     changes.detect_restarts(load_config())
     changes.record_stack_updates()
 
+def _notify_step() -> None:
+    """Phone alerts (system/notify.py); a no-op until `run.py set-ntfy` is used."""
+    notify_step()
+
 def _autotune_step() -> None:
     autotune_step()
 
 def _default_steps() -> list[Step]:
     return [_enforce_sdr_presence_step, _record_feeder_statuses_step, _check_dataflow_step,
-            _sample_metrics_step, _record_changes_step, _autotune_step]
+            _sample_metrics_step, _record_changes_step, _autotune_step, _notify_step]
 
 def _poll_once(steps: list[Step]) -> int:
     """Run each step once, isolating failures from each other.

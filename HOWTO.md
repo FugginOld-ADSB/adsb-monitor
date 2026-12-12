@@ -152,6 +152,28 @@ Current vs latest version for each stack component. Click **Refresh** to re-chec
 
 Any service currently down appears in the Alerts section at the top.
 
+### Phone alerts (ntfy)
+
+Set this up in **Settings → Phone alerts (ntfy)** on the admin port: tick **Send phone
+alerts**, enter the topic address (`https://<server>/<topic>`) and an access token if the
+topic needs one, and save. Turning alerts on, or changing the address or token, sends a test
+message first and saves only if the server accepts it. **Send test** uses the saved settings.
+A saved token is never shown again; leave the field blank to keep it.
+
+Or from a terminal (`test-ntfy` sends another test):
+
+```bash
+sudo /opt/adsb-monitor/venv/bin/python /opt/adsb-monitor/run.py set-ntfy
+```
+
+You get one message when a service has been down for about a minute, or is running but has
+sent no data for 5 minutes, and one when it recovers. Changes seen in the same check share
+a message. Nothing is sent in the first 5 minutes after boot. **Also watch** picks systemd
+units to watch besides the dashboard cards.
+
+The alerts come from the station itself, so it can't report its own loss of power or
+network. Have another machine check the read-only port (5001) for that.
+
 ---
 
 ## 4. Settings

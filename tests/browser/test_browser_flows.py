@@ -3,14 +3,17 @@
 Each test also fails on any page error, console error or CSP violation, which
 is what catches a broken data-click wiring or an inline handler slipping back.
 """
+import json
 import os
 import re
 import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 from playwright.sync_api import expect
 
 import app as appmod
+from app import Result
 from system import apply_guard, dataflow
 from system.init_adapter import BACKUP_SUFFIX
 
@@ -99,6 +102,64 @@ def test_feeder_list_edit_is_saved(page, station):
     expect(page.locator('#feeders-toast')).to_contain_text('Saved')
     # saved through the host seam, so the new feeders.ini lands in the FakeHost
     assert 'label = FR24 (edited)' in station['host'].files[str(station['ini'])]
+    assert page.problems == []
+
+
+def test_phone_alerts_card(page, station):
+    """Set up, reload, reject and switch off, against a local stand-in for an ntfy server."""
+    got = []
+
+    class Ntfy(BaseHTTPRequestHandler):
+        def do_POST(self):
+            body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+            got.append(body)
+            self.send_response(200 if self.headers.get('Authorization') == 'Bearer tk_good' else 403)
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+        def log_message(self, *_a):
+            pass
+    srv = HTTPServer(('127.0.0.1', 0), Ntfy)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        for u in ('lighttpd', 'graphs1090', 'collectd'):
+            station['host'].commands[('systemctl', 'is-active', u)] = Result(0, 'active\n', '')
+        toast = page.locator('#ntfy-toast')
+        open_settings(page)
+        expect(page.locator('#ntfy-also input:checked')).to_have_count(3)
+        page.uncheck('#ntfy-also input[value="collectd"]')
+        expect(page.locator('#ntfy-test')).to_be_disabled()
+        page.check('#ntfy-enabled')
+        page.fill('#ntfy-url', f'http://127.0.0.1:{srv.server_port}/alerts')
+        page.fill('#ntfy-token', 'tk_bad')
+        page.click('[data-click="saveNtfy"]')
+        expect(toast).to_contain_text('Not saved: the ntfy server answered HTTP 403')
+        assert not os.path.exists(appmod.NTFY_FILE)
+        page.fill('#ntfy-token', 'tk_good')
+        page.click('[data-click="saveNtfy"]')
+        expect(toast).to_contain_text('test message sent')
+        assert got[-1]['topic'] == 'alerts'
+
+        page.reload()
+        open_settings(page)
+        expect(page.locator('#ntfy-url')).to_have_value(re.compile('/alerts$'))
+        expect(page.locator('#ntfy-token')).to_have_value('')
+        expect(page.locator('#ntfy-token')).to_have_attribute('placeholder', 'saved; leave blank to keep')
+        expect(page.locator('#ntfy-enabled')).to_be_checked()
+        page.click('[data-click="testNtfy"]')
+        expect(toast).to_contain_text('Test message sent')
+        sent = len(got)
+        page.uncheck('#ntfy-enabled')
+        page.click('[data-click="saveNtfy"]')
+        expect(toast).to_have_text('Saved')
+        with open(appmod.NTFY_FILE, encoding='utf-8') as f:
+            s = json.load(f)
+        assert s['also_watch'] == ['lighttpd', 'graphs1090']
+        assert s['enabled'] is False and s['token'] == 'tk_good' and len(got) == sent
+        if os.environ.get('SHOT_DIR'):
+            page.locator('.scard', has=page.locator('#ntfy-url')).screenshot(path=os.path.join(os.environ['SHOT_DIR'], 'ntfy.png'))
+    finally:
+        srv.shutdown()
+        srv.server_close()
     assert page.problems == []
 
 

@@ -21,6 +21,7 @@ from typing import Any
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import app
+from system.config_io import write_private_json
 
 MIN_LENGTH = 10
 FAIL_WINDOW_S = 15 * 60   # failed logins counted over this window, per client IP
@@ -75,20 +76,7 @@ def set_password(password: str) -> None:
         raise ValueError(f'Password must be at least {MIN_LENGTH} characters')
     data = {'password_hash': generate_password_hash(password),
             'secret_key': secrets.token_hex(32)}
-    path = app.ADMIN_AUTH_FILE
-    tmp = f'{path}.tmp'
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, 'w', encoding='utf-8') as f:
-        json.dump(data, f)
-        f.flush()
-        os.fsync(f.fileno())
-    os.chmod(tmp, 0o600)
-    # `sudo run.py set-password` runs as root; when the service runs as the
-    # dedicated user (data dir owned by it), hand the file to that user.
-    d = os.stat(os.path.dirname(os.path.abspath(path)))
-    if os.geteuid() == 0 and d.st_uid != 0:
-        os.chown(tmp, d.st_uid, d.st_gid)
-    os.replace(tmp, path)
+    write_private_json(app.ADMIN_AUTH_FILE, data)
 
 
 # ── failed-login throttle (in memory, per client IP) ─────────────────────────

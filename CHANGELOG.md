@@ -5,6 +5,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-12
+
+### Added
+- Phone alerts through ntfy: a message when a service is down for about a minute or a
+  running feeder has sent no data for 5 minutes, and another when it recovers. Covers
+  every dashboard card plus the stack's units without one (lighttpd, graphs1090,
+  collectd, docker, MLAT clients). Off until set up in Settings → Phone alerts (ntfy)
+  or with `run.py set-ntfy`. The topic and token are kept in `ntfy.json` (mode 0600);
+  the dashboard never sends a saved token back to the browser.
+
+### Fixed
+- Settings: checkboxes inside a form field (e.g. Auto-tune gain) no longer stretch across
+  the card.
+
 ## [1.1.4] - 2026-11-23
 
 ### Fixed

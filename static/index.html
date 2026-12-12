@@ -256,6 +256,39 @@
           </div>
         </div>
 
+        <!-- Phone alerts (ntfy) -->
+        <div class="scard">
+          <div class="scard-header" data-click="toggleCard"><i class="ti ti-bell icon" aria-hidden="true"></i> Phone alerts (ntfy)<i class="ti ti-chevron-down chevron" aria-hidden="true"></i></div>
+          <div class="scard-body">
+            <div class="field">
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;cursor:pointer;">
+                <input type="checkbox" id="ntfy-enabled"> Send phone alerts
+              </label>
+              <div class="field-hint">One message when a service is down for about a minute or has sent no data for 5 minutes, and one when it recovers. The station can't report its own loss of power or network.</div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="ntfy-url">Topic address</label>
+                <input type="text" id="ntfy-url" placeholder="https://ntfy.example.com/my-topic" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="field">
+                <label class="field-label" for="ntfy-token">Access token</label>
+                <div class="input-wrap"><input type="password" id="ntfy-token" autocomplete="new-password"><button class="eye-btn" data-click="toggleReveal" data-input="ntfy-token" aria-label="Show or hide the token"><i class="ti ti-eye" aria-hidden="true"></i></button></div>
+                <label class="field-hint hidden" id="ntfy-clear-row" style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="ntfy-clear-token"> Remove saved token</label>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-label" id="ntfy-also-label">Also watch (every dashboard card is always watched)</div>
+              <div id="ntfy-also" role="group" aria-labelledby="ntfy-also-label" style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;"></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" data-click="saveNtfy"><i class="ti ti-device-floppy" aria-hidden="true"></i> Save alerts</button>
+              <button class="btn btn-secondary" id="ntfy-test" data-click="testNtfy"><i class="ti ti-send" aria-hidden="true"></i> Send test</button>
+              <span class="toast" role="status" id="ntfy-toast"></span>
+            </div>
+          </div>
+        </div>
+
         <!-- Receiver -->
         <div class="scard">
           <div class="scard-header" data-click="toggleCard"><i class="ti ti-map-pin icon" aria-hidden="true"></i> Receiver location<i class="ti ti-chevron-down chevron" aria-hidden="true"></i></div>

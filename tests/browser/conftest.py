@@ -41,6 +41,8 @@ def station(fake_host, admin_auth, ledger_db, tmp_path, monkeypatch):
     monkeypatch.setattr(appmod, 'CONFIG_FILE', str(ini))
     monkeypatch.setattr(appmod, 'AUTOTUNE_FILE', str(tmp_path / 'autotune.json'))
     monkeypatch.setattr(appmod, 'AUTOTUNE_STATE_FILE', str(tmp_path / 'autotune_state.json'))
+    monkeypatch.setattr(appmod, 'NTFY_FILE', str(tmp_path / 'ntfy.json'))
+    monkeypatch.setattr(appmod, 'NTFY_STATE_FILE', str(tmp_path / 'ntfy_state.json'))
     for u in UNITS:
         fake_host.commands[('systemctl', 'is-active', u)] = Result(0, 'active\n', '')
         fake_host.commands[('systemctl', 'restart', u)] = Result(0, '', '')

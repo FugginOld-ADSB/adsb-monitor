@@ -39,7 +39,7 @@ app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)  # type: ign
 # at install time) and fall back to sane defaults when unset.
 # ─────────────────────────────────────────────────────────────────────────────
 
-APP_VERSION    = '1.1.4'  # bump alongside CHANGELOG.md
+APP_VERSION    = '1.2.0'  # bump alongside CHANGELOG.md
 SERVICE_DATA_DIR = '/var/lib/adsb-monitor'
 DATA_DIR: str = (os.environ.get('ADSB_MONITOR_DATA')
                  or (SERVICE_DATA_DIR if os.path.isdir(SERVICE_DATA_DIR) else os.path.dirname(os.path.abspath(__file__))))
@@ -48,6 +48,8 @@ DB_FILE        = os.path.join(DATA_DIR, 'history.db')
 AUTOTUNE_FILE  = os.path.join(DATA_DIR, 'autotune.json')
 AUTOTUNE_STATE_FILE = os.path.join(DATA_DIR, 'autotune_state.json')
 ADMIN_AUTH_FILE = os.path.join(DATA_DIR, 'admin_auth.json')  # run.py set-password
+NTFY_FILE       = os.path.join(DATA_DIR, 'ntfy.json')        # Settings, or run.py set-ntfy
+NTFY_STATE_FILE = os.path.join(DATA_DIR, 'ntfy_state.json')
 READSB_JSON    = '/run/readsb'
 AIRSPY_STATS   = '/run/airspy_adsb/stats.json'
 AIRSPY_DEFAULT = '/etc/default/airspy_adsb'
