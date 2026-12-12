@@ -30,7 +30,7 @@ DROPIN_DIR=/etc/systemd/system/adsb-monitor.service.d
 DROPIN=$DROPIN_DIR/service-user.conf
 SUDOERS=/etc/sudoers.d/adsb-monitor
 HELPER_CMD="$DEST/venv/bin/python -I $DEST/helper.py"
-DATA_FILES=(history.db history.db-wal history.db-shm feeders.ini autotune.json autotune_state.json admin_auth.json)
+DATA_FILES=(history.db history.db-wal history.db-shm feeders.ini autotune.json autotune_state.json admin_auth.json ntfy.json ntfy_state.json)
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib.sh

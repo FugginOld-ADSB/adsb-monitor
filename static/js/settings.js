@@ -126,6 +126,7 @@ async function loadSettings() {
   settingsLoaded=true;
   loadSdrSettings();   // 1090 / 978 gain + bias-tee
   loadAutotune();
+  loadNtfy();
   loadBackups();
   loadStackUpdates();
   // Airspy
@@ -344,6 +345,56 @@ async function saveAutotune(e){
     showToast('autotune-toast',r.ok,r.ok?'✓ Saved':'✗ '+r.error);
     if(r.ok) loadAutotune();
   }catch(ex){showToast('autotune-toast',false,'✗ '+ex.message);}
+  btn.disabled=false;
+}
+
+// ── Phone alerts (ntfy) ────────────────────────────────────────────────────
+// The server never sends the saved token back, only whether there is one; an
+// empty token field means "keep it". Sending happens in system/notify.py.
+// ───────────────────────────────────────────────────────────────────────────
+
+function renderNtfy(s){
+  document.getElementById('ntfy-enabled').checked=s.enabled;
+  document.getElementById('ntfy-url').value=s.url;
+  const tok=document.getElementById('ntfy-token');
+  tok.value=''; tok.placeholder=s.has_token?'saved; leave blank to keep':'only if the topic needs one';
+  document.getElementById('ntfy-clear-token').checked=false;
+  document.getElementById('ntfy-clear-row').classList.toggle('hidden',!s.has_token);
+  document.getElementById('ntfy-test').disabled=!s.configured;
+  document.getElementById('ntfy-also').replaceChildren(...s.candidates.map(u=>{
+    const l=document.createElement('label'),c=document.createElement('input');
+    c.type='checkbox'; c.value=u; c.checked=s.also_watch.includes(u);
+    l.style.cssText='display:flex;align-items:center;gap:6px;cursor:pointer;';
+    l.append(c,u); return l;}));
+}
+
+async function loadNtfy(){
+  try{const r=await fetch('/api/settings/ntfy').then(r=>r.json());
+    if(r.ok) renderNtfy(r.settings); else showToast('ntfy-toast',false,'✗ '+r.error);
+  }catch(ex){showToast('ntfy-toast',false,'✗ '+ex.message);}
+}
+
+async function saveNtfy(e){
+  const btn=e.target.closest('button');btn.disabled=true;
+  showToast('ntfy-toast',true,'Saving…',true);
+  try{const r=await fetch('/api/settings/ntfy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      enabled:document.getElementById('ntfy-enabled').checked,
+      url:document.getElementById('ntfy-url').value,
+      token:document.getElementById('ntfy-token').value,
+      clear_token:document.getElementById('ntfy-clear-token').checked,
+      also_watch:[...document.querySelectorAll('#ntfy-also input:checked')].map(c=>c.value)})}).then(r=>r.json());
+    showToast('ntfy-toast',r.ok,r.ok?(r.tested?'✓ Saved; test message sent':'✓ Saved'):'✗ Not saved: '+r.error);
+    if(r.ok) renderNtfy(r.settings);
+  }catch(ex){showToast('ntfy-toast',false,'✗ '+ex.message);}
+  btn.disabled=false;
+}
+
+async function testNtfy(e){
+  const btn=e.target.closest('button');btn.disabled=true;
+  showToast('ntfy-toast',true,'Sending…',true);
+  try{const r=await fetch('/api/settings/ntfy/test',{method:'POST'}).then(r=>r.json());
+    showToast('ntfy-toast',r.ok,r.ok?'✓ Test message sent':'✗ Test failed: '+r.error);
+  }catch(ex){showToast('ntfy-toast',false,'✗ '+ex.message);}
   btn.disabled=false;
 }
 

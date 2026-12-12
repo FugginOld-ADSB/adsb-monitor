@@ -8,3 +8,5 @@ autotune.json
 autotune_state.json
 admin_auth.json
 admin_auth.json.tmp
+ntfy*.json
+ntfy*.json.tmp
