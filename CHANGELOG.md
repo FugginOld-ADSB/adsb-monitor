@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-12
+
 ### Added
 - Phone alerts through ntfy: a message when a service is down for about a minute or a
   running feeder has sent no data for 5 minutes, and another when it recovers. Covers
