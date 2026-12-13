@@ -17,7 +17,7 @@
 The installer is a TUI (terminal UI) wizard. It auto-detects your SDR, asks for your location, lets you pick feeders, and installs everything.
 
 ```bash
-git clone https://github.com/FugginOld/adsb-monitor.git
+git clone https://github.com/FugginOld-ADSB/adsb-monitor.git
 cd adsb-monitor/installer
 chmod +x *.sh
 sudo ./install-stack.sh
